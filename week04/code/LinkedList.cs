@@ -32,17 +32,19 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void InsertTail(int value)
     {
-        Node newNode = new(value);
+        Node newNode = new(value); // Create a new item with the given value
+        // If the list is empty, this item will be both the first and the last.
         if (_tail is null)
         {
-            _head = newNode;
-            _tail = newNode;
+            _head = newNode; // Make it the first item
+            _tail = newNode; // Make it the last item too
         }
+        // Otherwise, add the new item after the current last item.
         else
         {
-            newNode.Prev = _tail; // Connect the new node to the previous tail
-            _tail.Next = newNode; // Connect the previous tail to the new node
-            _tail = newNode;
+            newNode.Prev = _tail; // Let the new item know which item comes before it
+            _tail.Next = newNode; // Let the old last item know which item comes next
+            _tail = newNode; // Make the new item the last one in the list
         }
     }
 
@@ -75,15 +77,17 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void RemoveTail()
     {
+        // If the list is empty or has only one item, leave it empty.
         if (_head == _tail)
         {
-            _head = null;
-            _tail = null;
+            _head = null; // There is no first item anymore
+            _tail = null; // There is no last item anymore
         }
+        // If there is more than one item, remove only the last one.
         else if (_tail is not null)
         {
-            _tail.Prev!.Next = null; // Disconnect the last node
-            _tail = _tail.Prev;
+            _tail.Prev!.Next = null; // The item before the last one will have nothing after it
+            _tail = _tail.Prev; // Make that item the new last item
         }
     }
 
@@ -128,29 +132,34 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Remove(int value)
     {
-        Node? curr = _head;
+        Node? curr = _head; // Start looking at the first item
+        // Keep looking while there are still items to check.
         while (curr is not null)
         {
+            // Check whether this item has the value we want to remove.
             if (curr.Data == value)
             {
+                // If it is the first item, use the method that removes the first item.
                 if (curr == _head)
                 {
-                    RemoveHead();
+                    RemoveHead(); // Remove the first item and update the start of the list
                 }
+                // If it is the last item, use the method that removes the last item.
                 else if (curr == _tail)
                 {
-                    RemoveTail();
+                    RemoveTail(); // Remove the last item and update the end of the list
                 }
+                // If it is in the middle, connect the items on either side of it.
                 else
                 {
-                    curr.Prev!.Next = curr.Next;
-                    curr.Next!.Prev = curr.Prev;
+                    curr.Prev!.Next = curr.Next; // The item before it now skips to the item after it
+                    curr.Next!.Prev = curr.Prev; // The item after it now goes back to the item before it
                 }
 
-                return; // Remove only the first matching node
+                return; // Stop here so only the first match is removed
             }
 
-            curr = curr.Next;
+            curr = curr.Next; // Move to the next item and keep looking
         }
     }
 
@@ -159,15 +168,17 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Replace(int oldValue, int newValue)
     {
-        Node? curr = _head;
+        Node? curr = _head; // Start with the first item
+        // Check every item until we reach the end of the list.
         while (curr is not null)
         {
+            // See whether this item has the value we want to change.
             if (curr.Data == oldValue)
             {
-                curr.Data = newValue;
+                curr.Data = newValue; // Give this item the new value
             }
 
-            curr = curr.Next;
+            curr = curr.Next; // Move to the next item so we can change all matches
         }
     }
 
@@ -198,11 +209,12 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public IEnumerable Reverse()
     {
-        var curr = _tail;
+        var curr = _tail; // Start with the last item
+        // Keep going backward while there is still an item to read.
         while (curr is not null)
         {
-            yield return curr.Data;
-            curr = curr.Prev;
+            yield return curr.Data; // Give foreach this item's value, one at a time
+            curr = curr.Prev; // Move to the item before this one
         }
     }
 
